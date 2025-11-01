@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中心对称绘图板 - AI图像匹配</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>中心对称绘图板</h1>
+            <p class="subtitle">绘制您的对称艺术杰作 - 每一次笔触都会在四个象限中对称呈现</p>
+        </header>
+        
+        <div class="content">
+            <div class="canvas-container">
+                <canvas id="drawing-canvas"></canvas>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <h2>颜色选择</h2>
+                    <div class="color-picker">
+                        <div class="color-option active" style="background-color: #FF5252;" data-color="#FF5252"></div>
+                        <div class="color-option" style="background-color: #FF4081;" data-color="#FF4081"></div>
+                        <div class="color-option" style="background-color: #E040FB;" data-color="#E040FB"></div>
+                        <div class="color-option" style="background-color: #7C4DFF;" data-color="#7C4DFF"></div>
+                        <div class="color-option" style="background-color: #536DFE;" data-color="#536DFE"></div>
+                        <div class="color-option" style="background-color: #448AFF;" data-color="#448AFF"></div>
+                        <div class="color-option" style="background-color: #40C4FF;" data-color="#40C4FF"></div>
+                        <div class="color-option" style="background-color: #18FFFF;" data-color="#18FFFF"></div>
+                        <div class="color-option" style="background-color: #64FFDA;" data-color="#64FFDA"></div>
+                        <div class="color-option" style="background-color: #69F0AE;" data-color="#69F0AE"></div>
+                        <div class="color-option" style="background-color: #B2FF59;" data-color="#B2FF59"></div>
+                        <div class="color-option" style="background-color: #EEFF41;" data-color="#EEFF41"></div>
+                        <div class="color-option" style="background-color: #FFFF00;" data-color="#FFFF00"></div>
+                        <div class="color-option" style="background-color: #FFD740;" data-color="#FFD740"></div>
+                        <div class="color-option" style="background-color: #FFAB40;" data-color="#FFAB40"></div>
+                        <div class="color-option" style="background-color: #FF6E40;" data-color="#FF6E40"></div>
+                        <div class="color-option" style="background-color: #FFFFFF;" data-color="#FFFFFF"></div>
+                        <div class="color-option" style="background-color: #000000;" data-color="#000000"></div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <h2>画笔设置</h2>
+                    <div class="slider-container">
+                        <label>画笔大小: <span class="slider-value" id="brush-size-value">5</span>px</label>
+                        <input type="range" id="brush-size" min="1" max="20" value="5">
+                    </div>
+                    
+                    <div class="slider-container">
+                        <label>对称轴数: <span class="slider-value" id="symmetry-value">4</span></label>
+                        <input type="range" id="symmetry" min="2" max="12" value="4" step="2">
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button id="clear-btn" class="clear">清除画布</button>
+                    <button id="download-btn" class="download">下载图像</button>
+                    <button id="match-btn" class="match">AI图像匹配</button>
+                </div>
+                
+                <div class="match-result" id="match-result" style="display: none;">
+                    <h3>匹配结果</h3>
+                    <div class="result-content" id="result-content"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2>使用说明</h2>
+            <ul>
+                <li>在画布上拖动鼠标来绘制图案</li>
+                <li>您的绘制会自动在中心对称的多个象限中呈现</li>
+                <li>使用上方的颜色选择器更改画笔颜色</li>
+                <li>调整画笔大小和对称轴数来创造不同效果</li>
+                <li>点击"清除画布"重新开始，点击"下载图像"保存您的作品</li>
+                <li>点击"AI图像匹配"将您的作品与参考图像库进行匹配</li>
+            </ul>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 中心对称绘图板 | 使用HTML5 Canvas技术构建 | AI图像匹配功能</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

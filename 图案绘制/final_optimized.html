@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>问钿-浮光间 | Raden Breath & Break</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: url('63c85212f38dd3d8ef898887a098f87d.jpg') center/cover no-repeat fixed;
+            height: 100vh;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            padding: 8px 0 4px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .title {
+            font-size: 5rem;
+            font-weight: 700;
+            font-family: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
+            background: linear-gradient(45deg, #a8aa94, #b5647b, #4ecdc4, #6ba6ff);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientFlow 6s ease-in-out infinite;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            transform: scaleY(1.2);
+        }
+
+        .subtitle {
+            font-size: 6rem;
+            font-family: 'Edwardian Script ITC', 'Segoe Script', 'Brush Script MT', 'Monotype Corsiva', 'Lucida Handwriting', 'Palace Script MT', cursive;
+            color: rgba(255, 255, 255, 0.20);
+            font-weight: 100;
+            font-style: italic;
+            letter-spacing: 8px;
+            text-transform: none;
+            margin-top: -32px;
+            position: relative;
+            z-index: -1;
+            transform: translateY(-56px);
+            text-shadow: 0 0 18px rgba(255, 255, 255, 0.10);
+            white-space: nowrap;
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 140px);
+            align-items: center;
+            justify-content: center;
+            transform: translateY(-70px) scale(1.1);
+            transform-origin: center top;
+        }
+
+        .sidebar {
+            width: 50%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .main-panel {
+            width: 50%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .drawing-workspace {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 620px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drawing-workspace::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('03b29f9538a2170522faff71be8fddf4.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 20px;
+            z-index: -1;
+        }
+
+        .canvas-container {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: transparent;
+            border: 3px solid;
+            border-image: linear-gradient(45deg, #ff6b9d, #4ecdc4, #00CED1, #4169E1, #8A2BE2) 1;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 0 30px rgba(255, 107, 157, 0.3), inset 0 0 20px rgba(78, 205, 196, 0.1);
+        }
+
+        #drawingCanvas {
+            background: transparent;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            cursor: crosshair;
+            transition: all 0.3s ease;
+        }
+
+        #drawingCanvas:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 157, 0.3);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* 全局鼠标移动涟漪层 */
+        .ripple-layer {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .page-ripple {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--rp-core, rgba(255,255,255,0.35)) 0%, var(--rp-core2, rgba(255,255,255,0.18)) 45%, rgba(255,255,255,0) 70%);
+            box-shadow: 0 0 30px var(--rp-glow, rgba(255,255,255,0.18));
+            transform: translate(-50%, -50%) scale(0.4);
+            animation: page-ripple-anim 900ms ease-out forwards;
+            filter: blur(0.2px);
+            mix-blend-mode: screen;
+        }
+
+        @keyframes page-ripple-anim {
+            to {
+                transform: translate(-50%, -50%) scale(9);
+                opacity: 0;
+            }
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .color-label {
+            font-size: 0.8rem;
+            color: #1e3a8a;
+            margin-right: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .color-option {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .color-option.active {
+            border-color: #ff6b9d;
+            box-shadow: 0 0 20px rgba(255, 107, 157, 0.6);
+            transform: scale(1.15);
+        }
+
+        .brush-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brush-size {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brush-size label {
+            color: #1e3a8a;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .brush-size input {
+            width: 70px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b9d, #4ecdc4);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .brush-size input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #ffffff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 107, 157, 0.5);
+        }
+
+        .symmetry-control {
+            display: flex;
+            align-items: center;
+        }
+
+        .symmetry-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #1e3a8a;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .symmetry-label input[type="checkbox"] {
+            display: none;
+        }
+
+        .checkmark {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            position: relative;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+
+        .symmetry-label input[type="checkbox"]:checked + .checkmark {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            border-color: #ff6b9d;
+            box-shadow: 0 0 10px rgba(255, 107, 157, 0.4);
+        }
+
+        .symmetry-label input[type="checkbox"]:checked + .checkmark::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .symmetry-count {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 10px;
+        }
+
+        .symmetry-count label {
+            color: #1e3a8a;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+        
+        .symmetry-type label {
+            color: #1e3a8a;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .symmetry-count select {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            color: #000000;
+            padding: 2px 6px;
+            font-size: 0.8rem;
+            outline: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .symmetry-count select option {
+            background: rgba(255, 255, 255, 0.95);
+            color: #000000;
+        }
+
+        .symmetry-type {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 10px;
+        }
+
+        .symmetry-type label {
+            color: #1e3a8a;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .symmetry-type-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .symmetry-type-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            color: rgba(255, 255, 255, 0.9);
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        
+        .symmetry-type-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-1px);
+        }
+        
+        .symmetry-type-btn.active {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            border-color: #4ecdc4;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(78, 205, 196, 0.4);
+            font-weight: 600;
+        }
+        
+        .symmetry-type {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-left: 10px;
+        }
+        
+        .symmetry-type-label-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.3);
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-match {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .btn-match:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .ai-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(30px);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 620px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ai-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('03b29f9538a2170522faff71be8fddf4.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border-radius: 20px;
+            z-index: -1;
+        }
+
+        .ai-title {
+            font-size: 1.6rem;
+            color: #4ecdc4;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
+
+        .match-result {
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-content {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .result-image {
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            max-width: 100%;
+            height: auto;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 30px;
+            height: 30px;
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-top: 2px solid #4ecdc4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 15px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header-guide {
+            margin-top: -125px;
+            margin-bottom: 0px;
+            color: rgba(255, 255, 255, 0.80);
+            font-size: 0.92rem;
+            letter-spacing: 0.7px;
+        }
+
+        .instructions h3 {
+            color: #ff6b9d;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .instructions-content {
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .instructions p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+            margin: 0;
+            font-size: 0.85rem;
+            display: inline;
+            padding: 0 12px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+                height: calc(100vh - 160px);
+            }
+            
+            .sidebar, .main-panel {
+                width: 100%;
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .toolbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .color-palette, .brush-controls {
+                justify-content: center;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 3rem;
+            }
+            
+            .drawing-workspace, .ai-panel {
+                padding: 20px;
+            }
+            
+            .instructions {
+                margin: 8px 15px;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ripple-layer" id="rippleLayer"></div>
+    <div class="app-container">
+        <!-- 标题 -->
+        <div class="header">
+            <h1 class="title">匹配模式</h1>
+            <p class="subtitle">Raden Breath & Break</p>
+            <p class="header-guide">• 选择颜色与笔刷 • 对称类型: 轴对称/网格4x4/纵向4列 • 绘制后点击 AI Match • 识别轴对称结构</p>
+            <div style="margin-top:6px"><a href="home.html" style="color:#4ecdc4;text-decoration:none;font-size:0.9rem">返回主页</a></div>
+        </div>
+
+        <!-- 主要内容区域 -->
+        <div class="main-content">
+            <!-- 左侧：绘图区域 -->
+            <div class="sidebar">
+                <div class="drawing-workspace">
+                    <div class="canvas-container">
+                        <canvas id="drawingCanvas" width="480" height="480"></canvas>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="color-palette">
+                            <span class="color-label">Color</span>
+                            <div class="color-option active" data-color="#000000" style="background-color: #000000;"></div>
+                            <div class="color-option" data-color="#8B4513" style="background-color: #8B4513;"></div>
+                            <div class="color-option" data-color="#D2691E" style="background-color: #D2691E;"></div>
+                            <div class="color-option" data-color="#CD853F" style="background-color: #CD853F;"></div>
+                            <div class="color-option" data-color="#00CED1" style="background-color: #00CED1;"></div>
+                            <div class="color-option" data-color="#4169E1" style="background-color: #4169E1;"></div>
+                            <div class="color-option" data-color="#8A2BE2" style="background-color: #8A2BE2;"></div>
+                            <div class="color-option" data-color="#DEB887" style="background-color: #DEB887;"></div>
+                        </div>
+
+                        <div class="brush-controls">
+                            <div class="brush-size">
+                                <label>Size</label>
+                                <input type="range" id="brushSize" min="1" max="20" value="3">
+                            </div>
+                            <div class="symmetry-control">
+                                <label class="symmetry-label">
+                                    <input type="checkbox" id="symmetryToggle" checked>
+                                    <span class="checkmark"></span>
+                                    Symmetry
+                                </label>
+                                <div class="symmetry-count">
+                                    <label for="symmetryCount">Count:</label>
+                                    <select id="symmetryCount">
+                                        <option value="1">1x</option>
+                                        <option value="2">2x</option>
+                                        <option value="3">3x</option>
+                                        <option value="4" selected>4x</option>
+                                        <option value="5">5x</option>
+                                        <option value="6">6x</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="symmetry-type">
+                                <div class="symmetry-type-label-row">
+                                    <label>Type:</label>
+                                </div>
+                                <div class="symmetry-type-buttons">
+                                    <button class="symmetry-type-btn active" data-type="radial">轴对称</button>
+                                    <button class="symmetry-type-btn" data-type="grid">网格4x4</button>
+                                    <button class="symmetry-type-btn" data-type="vertical">纵向四列</button>
+                                </div>
+                                <select id="symmetryType" style="display: none;">
+                                    <option value="radial" selected>轴对称</option>
+                                    <option value="grid">网格4x4</option>
+                                    <option value="vertical">纵向四列</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-undo" id="undoBtn" style="background: linear-gradient(135deg, #95a5a6, #7f8c8d); box-shadow: 0 6px 20px rgba(149, 165, 166, 0.3);">Undo</button>
+                        <button class="btn btn-clear" id="clearBtn">Clear</button>
+                        <button class="btn btn-copy" id="copyBtn" style="background: linear-gradient(135deg, #9b59b6, #8e44ad); box-shadow: 0 6px 20px rgba(155, 89, 182, 0.3);">Copy</button>
+                        <button class="btn btn-paste" id="pasteBtn" style="background: linear-gradient(135deg, #3498db, #2980b9); box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);">Paste</button>
+                        <button class="btn btn-match" id="matchBtn">AI Match</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：AI匹配区域 -->
+            <div class="main-panel">
+                <div class="ai-panel">
+                    <h2 class="ai-title">AI 智能匹配</h2>
+                    
+                    <div class="match-result" id="matchResult">
+                        <div class="result-content">
+                            <p>🎨 绘制完成后点击"AI Match"开始匹配</p>
+                        </div>
+                    </div>
+
+                    <div class="loading-spinner" id="loadingSpinner"></div>
+                </div>
+            </div>
+        </div>
+
+        
+    </div>
+
+    <script>
+        // 音频：优先使用 music.mp3，如不存在则回退到本地视频 20251020_204947.mp4；均从10s开始，淡入，循环
+        (function setupAudio(){
+            const sources = ['music.mp3', '20251020_204947.mp4'];
+            const audio = new Audio();
+            audio.loop = true;
+            audio.volume = 0; // 初始静音用于淡入
+
+            let idx = 0;
+            const tryNext = () => {
+                if (idx >= sources.length) return;
+                audio.src = sources[idx++];
+                // 有些浏览器对错误不会触发error，这里也在play失败时继续回退
+            };
+
+            tryNext();
+
+            audio.addEventListener('loadedmetadata', () => {
+                try { audio.currentTime = Math.min(10, Math.max(0, (audio.duration || 12) - 2)); } catch(e) {}
+            });
+            audio.addEventListener('error', () => {
+                tryNext();
+            });
+
+            // 用户首次交互后播放（规避自动播放限制）
+            const start = async () => {
+                try {
+                    await audio.play();
+                } catch(e) {
+                    // 若失败则尝试回退源
+                    tryNext();
+                    try { await audio.play(); } catch(_) {}
+                }
+                // 渐入
+                let v = 0;
+                const fade = setInterval(() => {
+                    v += 0.02;
+                    audio.volume = Math.min(0.6, v);
+                    if (audio.volume >= 0.6) clearInterval(fade);
+                }, 120);
+                window.removeEventListener('click', start);
+                window.removeEventListener('keydown', start);
+            };
+            window.addEventListener('click', start);
+            window.addEventListener('keydown', start);
+        })();
+        // 全局鼠标移动涟漪（带节流）
+        (function globalRipple(){
+            const layer = document.getElementById('rippleLayer');
+            let last = 0;
+            const throttleMs = 60;
+            window.addEventListener('mousemove', (e) => {
+                const now = Date.now();
+                if (now - last < throttleMs) return;
+                last = now;
+                const r = document.createElement('div');
+                r.className = 'page-ripple';
+                r.style.left = e.clientX + 'px';
+                r.style.top = e.clientY + 'px';
+                // 依据背景区域亮度调整涟漪色彩（简单取样近似）
+                try {
+                    const el = document.elementFromPoint(e.clientX, e.clientY);
+                    const bg = window.getComputedStyle(el).backgroundColor;
+                    // 简单解析 rgb(a)
+                    const m = bg.match(/rgba?\(([^)]+)\)/);
+                    let rp = {r:255,g:255,b:255};
+                    if (m) {
+                        const parts = m[1].split(',').map(v=>parseFloat(v.trim()));
+                        rp = {r:parts[0]||255,g:parts[1]||255,b:parts[2]||255};
+                    }
+                    const brightness = 0.299*rp.r + 0.587*rp.g + 0.114*rp.b;
+                    if (brightness > 160) {
+                        // 背景偏亮，用冷色微蓝
+                        r.style.setProperty('--rp-core', 'rgba(80,140,255,0.35)');
+                        r.style.setProperty('--rp-core2', 'rgba(80,140,255,0.18)');
+                        r.style.setProperty('--rp-glow', 'rgba(80,140,255,0.18)');
+                    } else {
+                        // 背景偏暗，用暖色偏青
+                        r.style.setProperty('--rp-core', 'rgba(255,160,200,0.40)');
+                        r.style.setProperty('--rp-core2', 'rgba(255,160,200,0.22)');
+                        r.style.setProperty('--rp-glow', 'rgba(255,160,200,0.22)');
+                    }
+                } catch(_){}
+                layer.appendChild(r);
+                setTimeout(() => r.remove(), 700);
+            });
+        })();
+        // API服务器地址配置
+        // 部署到Vercel后，将下面的地址改为你的Vercel地址
+        // 例如：'https://your-app.vercel.app'
+        const API_BASE_URL = 'http://localhost:5000';
+
+        // 页面加载时，检测服务器状态并重载参考库
+        (async function checkServerStatus() {
+            try {
+                // 使用Promise.race实现超时（兼容性更好）
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error('timeout')), 3000)
+                );
+                const statusResponse = await Promise.race([
+                    fetch(`${API_BASE_URL}/api/status`, { method: 'GET' }),
+                    timeoutPromise
+                ]);
+                if (statusResponse && statusResponse.ok) {
+                    const status = await statusResponse.json();
+                    console.log('✓ 服务器连接正常', status);
+                    // 检查图库是否为空
+                    const totalImages = Object.values(status.bw_loaded || {}).reduce((a, b) => a + b, 0);
+                    if (totalImages === 0) {
+                        console.warn('⚠ 警告: 图库为空，请添加图片到黑白文件夹');
+                    }
+                    // 服务器正常，重载参考库
+                    try {
+                        const reloadResponse = await Promise.race([
+                            fetch(`${API_BASE_URL}/api/reload`, { method: 'GET' }),
+                            timeoutPromise
+                        ]);
+                        if (reloadResponse && reloadResponse.ok) {
+                            const reloadData = await reloadResponse.json();
+                            console.log('✓ 参考库已重载', reloadData);
+                        }
+                    } catch (e) {
+                        console.warn('参考库重载失败，可稍后重试', e);
+                    }
+                }
+            } catch (e) {
+                console.warn('⚠ 服务器未运行或无法连接', e.message);
+                console.info(`💡 提示: 请确保服务器正在运行在 ${API_BASE_URL}`);
+                // 只在匹配失败时显示详细错误，不在页面加载时打扰用户
+            }
+        })();
+        // 画布和绘图相关变量
+        const canvas = document.getElementById('drawingCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+        let currentColor = '#000000';
+        let brushSize = 3;
+        let symmetryEnabled = true;
+        let symmetryType = 'radial'; // 'radial', 'grid', 'vertical', 'spiral'
+        let symmetryCount = 4;
+        let lastX = 0;
+        let lastY = 0;
+        let copiedCanvas = null; // 保存复制的画布
+        let history = []; // 历史记录数组
+        let historyStep = -1; // 当前历史步骤
+        
+        // 设置画布背景为透明
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        saveState(); // 保存初始状态
+        
+        // 保存状态到历史记录
+        function saveState() {
+            historyStep++;
+            if (historyStep < history.length) {
+                history = history.slice(0, historyStep);
+            }
+            history.push(canvas.toDataURL());
+            // 限制历史记录数量
+            if (history.length > 50) {
+                history.shift();
+                historyStep--;
+            }
+        }
+        
+        // 撤销
+        function undo() {
+            if (historyStep > 0) {
+                historyStep--;
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = history[historyStep];
+            }
+        }
+        
+        // Catmull-Rom插值函数（用于高级平滑）
+        function catmullRom(p0, p1, p2, p3, t) {
+            const t2 = t * t;
+            const t3 = t2 * t;
+            const x = 0.5 * (
+                (2 * p1.x) +
+                (-p0.x + p2.x) * t +
+                (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+                (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
+            );
+            const y = 0.5 * (
+                (2 * p1.y) +
+                (-p0.y + p2.y) * t +
+                (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+                (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
+            );
+            return {x, y};
+        }
+
+        // 颜色选择
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // 移除所有active类
+                document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+                // 添加active类到当前选项
+                this.classList.add('active');
+                // 更新当前颜色
+                currentColor = this.dataset.color;
+            });
+        });
+
+        // 笔刷大小控制
+        document.getElementById('brushSize').addEventListener('input', function() {
+            brushSize = this.value;
+        });
+
+        // 对称控制
+        document.getElementById('symmetryToggle').addEventListener('change', function() {
+            symmetryEnabled = this.checked;
+        });
+
+        // 对称次数控制
+        document.getElementById('symmetryCount').addEventListener('change', function() {
+            symmetryCount = parseInt(this.value);
+        });
+
+        // 对称类型控制 - 按钮点击事件
+        document.querySelectorAll('.symmetry-type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const newType = this.dataset.type;
+                // 更新按钮状态
+                document.querySelectorAll('.symmetry-type-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                // 更新隐藏的select以保持兼容
+                const select = document.getElementById('symmetryType');
+                select.value = newType;
+                // 更新变量
+                symmetryType = newType;
+                // 清除画布
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                saveState();
+                document.getElementById('matchResult').innerHTML = `
+                    <div class="result-content">
+                        <p>🎨 绘制完成后点击"AI Match"开始匹配</p>
+                    </div>
+                `;
+            });
+        });
+        
+        // 对称类型控制 - 保持select监听器以兼容
+        document.getElementById('symmetryType').addEventListener('change', function() {
+            symmetryType = this.value;
+            // 同步更新按钮状态
+            document.querySelectorAll('.symmetry-type-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.type === symmetryType);
+            });
+            // 清除画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            saveState();
+            document.getElementById('matchResult').innerHTML = `
+                <div class="result-content">
+                    <p>🎨 绘制完成后点击"AI Match"开始匹配</p>
+                </div>
+            `;
+        });
+
+        // 绘图事件
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // 触摸事件支持
+        canvas.addEventListener('touchstart', handleTouch);
+        canvas.addEventListener('touchmove', handleTouch);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function startDrawing(e) {
+            if (!isDrawing) {
+                // 只在开始新的绘制时保存状态
+                saveState();
+            }
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+            
+            // 创建涟漪效果
+            createRipple(e.clientX - rect.left, e.clientY - rect.top);
+            
+            // 直接绘制第一个点
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = currentColor;
+            ctx.beginPath();
+            ctx.arc(lastX, lastY, brushSize / 2, 0, 2 * Math.PI);
+            ctx.fill();
+        }
+
+        function createRipple(x, y) {
+            const ripple = document.createElement('div');
+            ripple.classList.add('ripple');
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.style.width = '20px';
+            ripple.style.height = '20px';
+            
+            const container = document.querySelector('.canvas-container');
+            container.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.strokeStyle = currentColor;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = brushSize;
+            
+            // 使用二次贝塞尔曲线实现超平滑绘制
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            
+            // 计算中间控制点，使曲线更平滑
+            const cpx = (lastX + x) / 2;
+            const cpy = (lastY + y) / 2;
+            ctx.quadraticCurveTo(lastX, lastY, cpx, cpy);
+            ctx.stroke();
+
+            // 如果启用对称，绘制多重复对称线条
+            if (symmetryEnabled) {
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                if (symmetryType === 'radial') {
+                    // 轴对称 - 修复：正确处理旋转
+                    for (let i = 1; i < symmetryCount; i++) {
+                        const angle = (2 * Math.PI * i) / symmetryCount;
+                        const cos = Math.cos(angle);
+                        const sin = Math.sin(angle);
+                        
+                        // 将当前点和上一个点相对于中心旋转
+                        const dx = x - centerX;
+                        const dy = y - centerY;
+                        const dlastX = lastX - centerX;
+                        const dlastY = lastY - centerY;
+                        
+                        const rotatedX = centerX + dx * cos - dy * sin;
+                        const rotatedY = centerY + dx * sin + dy * cos;
+                        const rotatedLastX = centerX + dlastX * cos - dlastY * sin;
+                        const rotatedLastY = centerY + dlastX * sin + dlastY * cos;
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(rotatedLastX, rotatedLastY);
+                        const rcpx = (rotatedLastX + rotatedX) / 2;
+                        const rcpy = (rotatedLastY + rotatedY) / 2;
+                        ctx.quadraticCurveTo(rotatedLastX, rotatedLastY, rcpx, rcpy);
+                        ctx.stroke();
+                    }
+                } else if (symmetryType === 'grid') {
+                    // 4x4网格对称 - 修复：使用基准格子计算
+                    const cellW = canvas.width / 4;
+                    const cellH = canvas.height / 4;
+                    
+                    // 找出原始点所在的格子（0-3）
+                    const origCol = Math.floor(lastX / cellW);
+                    const origRow = Math.floor(lastY / cellH);
+                    
+                    // 计算在当前格子内的相对坐标（0到cellW/cellH之间）
+                    const localLastX = lastX - origCol * cellW;
+                    const localLastY = lastY - origRow * cellH;
+                    const localX = x - origCol * cellW;
+                    const localY = y - origRow * cellH;
+                    
+                    // 遍历所有16个格子
+                    for (let row = 0; row < 4; row++) {
+                        for (let col = 0; col < 4; col++) {
+                            // 跳过原始格子
+                            if (row === origRow && col === origCol) continue;
+                            
+                            // 计算目标格子的绝对坐标
+                            const targetLastX = col * cellW + localLastX;
+                            const targetLastY = row * cellH + localLastY;
+                            const targetX = col * cellW + localX;
+                            const targetY = row * cellH + localY;
+                            
+                            ctx.beginPath();
+                            ctx.moveTo(targetLastX, targetLastY);
+                            const tcpx = (targetLastX + targetX) / 2;
+                            const tcpy = (targetLastY + targetY) / 2;
+                            ctx.quadraticCurveTo(targetLastX, targetLastY, tcpx, tcpy);
+                            ctx.stroke();
+                        }
+                    }
+                } else if (symmetryType === 'vertical') {
+                    // 纵向对称四列 - 修复：使用正确的相对坐标
+                    const cols = 4;
+                    const quadW = canvas.width / cols;
+                    const currentQuad = Math.floor(lastX / quadW);
+                    
+                    // 计算当前列内的相对X坐标（0到quadW之间）
+                    const localLastX = lastX - currentQuad * quadW;
+                    const localX = x - currentQuad * quadW;
+                    
+                    // 复制到其他列
+                    for (let i = 0; i < cols; i++) {
+                        if (i === currentQuad) continue;
+                        
+                        // 计算目标列的绝对坐标
+                        const destLastX = i * quadW + localLastX;
+                        const destX = i * quadW + localX;
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(destLastX, lastY);
+                        const dcpx = (destLastX + destX) / 2;
+                        const dcpy = (lastY + y) / 2;
+                        ctx.quadraticCurveTo(destLastX, lastY, dcpx, dcpy);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            lastX = x;
+            lastY = y;
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 
+                                            e.type === 'touchmove' ? 'mousemove' : 'mouseup', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+
+        // 撤销按钮
+        document.getElementById('undoBtn').addEventListener('click', function() {
+            undo();
+        });
+        
+        // 清除画布
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            saveState();
+            document.getElementById('matchResult').innerHTML = `
+                <div class="result-content">
+                    <p>🎨 绘制完成后点击"AI Match"开始匹配</p>
+                </div>
+            `;
+        });
+
+        // 复制画布
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            copiedCanvas = document.createElement('canvas');
+            copiedCanvas.width = canvas.width;
+            copiedCanvas.height = canvas.height;
+            const copyCtx = copiedCanvas.getContext('2d');
+            copyCtx.drawImage(canvas, 0, 0);
+            
+            // 显示提示
+            const btn = this;
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Copied';
+            btn.style.background = 'linear-gradient(135deg, #27ae60, #229954)';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = 'linear-gradient(135deg, #9b59b6, #8e44ad)';
+            }, 1500);
+        });
+
+        // 粘贴画布
+        document.getElementById('pasteBtn').addEventListener('click', function() {
+            if (copiedCanvas) {
+                // 在当前画布上绘制复制的画布（半透明）
+                ctx.globalAlpha = 0.5;
+                ctx.drawImage(copiedCanvas, 0, 0);
+                ctx.globalAlpha = 1.0;
+                
+                // 显示提示
+                const btn = this;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Pasted';
+                btn.style.background = 'linear-gradient(135deg, #27ae60, #229954)';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+                }, 1500);
+            } else {
+                alert('请先复制画布内容');
+            }
+        });
+
+        // 判定画布是否为空（全透明）
+        function isCanvasBlank() {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            for (let i = 3; i < imageData.length; i += 4) {
+                if (imageData[i] !== 0) return false; // 发现非透明像素
+            }
+            return true;
+        }
+
+        // AI匹配功能
+        document.getElementById('matchBtn').addEventListener('click', async function() {
+            const resultDiv = document.getElementById('matchResult');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            
+            // 空画布直接提示
+            if (isCanvasBlank()) {
+                loadingSpinner.style.display = 'none';
+                resultDiv.innerHTML = '<div class="result-content"><p>✏️ 请先绘制图案，再点击 AI Match</p></div>';
+                return;
+            }
+
+            // 显示加载状态
+            loadingSpinner.style.display = 'block';
+            resultDiv.innerHTML = '<div class="result-content"><p>🔍 正在重新加载图库并分析您的图案...</p></div>';
+
+            try {
+                // 先重新加载图库确保最新
+                try {
+                    await fetch(`${API_BASE_URL}/api/reload`, { method: 'GET' });
+                } catch (e) {
+                    console.warn('图库重载警告，继续匹配', e);
+                }
+                
+                // 获取画布图像数据
+                const imageData = canvas.toDataURL('image/png');
+                // 根据对称类型选择匹配接口和模式
+                const mode = (symmetryType === 'grid') ? 'grid' : (symmetryType === 'vertical') ? 'vertical' : (symmetryType === 'radial') ? 'radial' : null;
+                // 所有模式都使用match_bw接口（radial现在也有图库了）
+                const endpoint = `${API_BASE_URL}/api/match_bw`;
+                const payload = { image: imageData, mode: mode || 'radial' };
+
+                // 发送到后端进行匹配
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                // 统一解析响应
+                let result;
+                try {
+                    result = await response.json();
+                } catch (e) {
+                    result = { success: false, error: '服务器返回异常，无法解析结果' };
+                }
+                
+                // 隐藏加载状态
+                loadingSpinner.style.display = 'none';
+                
+                // 非200状态码也显示具体错误
+                if (!response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="result-content">
+                            <p style="color: #ff6b9d;">❌ 匹配失败</p>
+                            <p>${(result && (result.error || result.message)) || `HTTP ${response.status}`} </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (result.success && result.match) {
+                    const match = result.match;
+                    // 优先使用后端返回的base64数据，避免路径问题
+                    let imgSrc = match.image_data;
+                    
+                    // 如果没有base64数据，使用URL路径（兼容）
+                    if (!imgSrc) {
+                        const baseUrl = API_BASE_URL;
+                        if (match.source === 'bw') {
+                            let subfolder = 'radial';
+                            if (symmetryType === 'grid') subfolder = '44';
+                            else if (symmetryType === 'vertical') subfolder = '4';
+                            const encodedFolder = encodeURIComponent('黑白');
+                            const encodedSubfolder = encodeURIComponent(subfolder);
+                            const encodedFilename = encodeURIComponent(match.filename);
+                            imgSrc = `${baseUrl}/${encodedFolder}/${encodedSubfolder}/${encodedFilename}`;
+                        } else {
+                            const encodedDir = encodeURIComponent('螺钿透明底50张1021');
+                            const encodedFilename = encodeURIComponent(`transparent_${match.filename}`);
+                            imgSrc = `${baseUrl}/${encodedDir}/${encodedFilename}`;
+                        }
+                    }
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result-content">
+                            <img src="${imgSrc}" alt="匹配的图像" class="result-image" style="max-width: 100%; height: auto; border-radius: 8px;">
+                            <p style="margin-top: 10px; font-size: 0.9rem; color: rgba(255,255,255,0.8);">
+                                找到最匹配的图像: ${match.filename}，相似度: ${match.similarity.toFixed(2)}%
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result-content">
+                            <p style="color: #ff6b9d;">❌ 匹配失败</p>
+                            <p>${(result && (result.error || result.message)) || '请重试'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('匹配错误:', error);
+                loadingSpinner.style.display = 'none';
+                let errorMsg = '❌ 连接失败';
+                let detailMsg = '';
+                if (error.message && error.message.includes('Failed to fetch')) {
+                    detailMsg = `
+                        <p style="font-size: 0.9rem; margin-top: 8px; line-height: 1.6;">
+                            <strong>服务器未运行！</strong><br>
+                            当前API地址: ${API_BASE_URL}<br><br>
+                            请按照以下步骤操作：<br>
+                            1. 如果是本地：双击运行 "启动服务器.bat"<br>
+                            2. 如果是网络部署：确保服务器已部署并运行<br>
+                            3. 如果地址不对：修改HTML文件中的 API_BASE_URL<br>
+                            4. 重新点击 "AI Match" 按钮
+                        </p>
+                        <p style="font-size: 0.85rem; margin-top: 8px; color: rgba(255,255,255,0.7);">
+                            如果仍有问题，请检查：<br>
+                            - Python是否已安装<br>
+                            - 是否已安装依赖包（pip install -r requirements.txt）<br>
+                            - 黑白文件夹是否存在并包含图片
+                        </p>
+                    `;
+                } else {
+                    detailMsg = `<p>${error.message || '请确保服务器正在运行 (运行 启动服务器.bat)'}</p>`;
+                }
+                resultDiv.innerHTML = `
+                    <div class="result-content">
+                        <p style="color: #ff6b9d; font-size: 1.1rem;">${errorMsg}</p>
+                        ${detailMsg}
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

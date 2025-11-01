@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创作保存成功</title>
+    <style>
+        body { display:flex; align-items:center; justify-content:center; height:100vh; background:#0b0b0b; color:#fff; font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+        .box { text-align:center; max-width: 780px; padding: 24px; }
+        .box img { max-width: 360px; width: 90vw; height:auto; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .title { font-size: 1.6rem; margin: 14px 0 6px; letter-spacing: 1px; }
+        .tip { color: rgba(255,255,255,0.6); font-size: 0.95rem; }
+        .links { margin-top: 16px; }
+        a { color:#4ecdc4; text-decoration:none; margin:0 8px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <img id="preview" alt="创作预览" />
+        <div class="title">已保存至本地（临时）</div>
+        <div class="tip">后续页面开发中… 可返回继续创作或去匹配模式。</div>
+        <div class="links">
+            <a href="creator_mode.html">返回创作模式</a>
+            <a href="final_optimized.html">前往匹配模式</a>
+        </div>
+    </div>
+    <script>
+        const data = localStorage.getItem('creationImage');
+        const img = document.getElementById('preview');
+        if (data) img.src = data;
+    </script>
+</body>
+</html>
+
+

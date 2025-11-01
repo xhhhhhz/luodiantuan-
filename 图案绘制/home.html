@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图案绘制 • 模式选择</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+            height:100vh; color:#fff; position:relative; overflow:hidden;
+            background:#000; /* 避免出现纯白底 */
+        }
+        /* 最简基础样式，确保动效容器可见（若外链CSS加载失败也不至于全黑） */
+        .particles-container, .stars-container, .shells-container { position:fixed; inset:0; pointer-events:none; }
+        #particles-canvas, #stars-canvas { width:100%; height:100%; display:block; }
+        .particles-overlay { position:absolute; inset:0; background: radial-gradient(circle at 20% 30%, rgba(80,140,255,0.15), transparent 40%), radial-gradient(circle at 80% 70%, rgba(255,160,200,0.15), transparent 40%); }
+        .shell { position:absolute; }
+        .shell-image{ width:220px; height:220px; background-size:1200% 200%; background-repeat:no-repeat; opacity:0.35; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.5)); }
+        .shell-1{ left:2%; top:4% } .shell-2{ left:12%; top:10% } .shell-3{ left:22%; top:6% } .shell-4{ left:34%; top:12% }
+        .shell-5{ right:32%; top:8% } .shell-6{ right:20%; top:12% } .shell-7{ right:8%; top:4% }
+        .shell-8{ left:6%; bottom:10% } .shell-9{ left:18%; bottom:6% } .shell-10{ left:30%; bottom:12% }
+        .shell-11{ right:30%; bottom:10% } .shell-12{ right:18%; bottom:14% } .shell-13{ right:8%; bottom:8% } .shell-14{ right:2%; bottom:4% }
+        .wrap{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+        .title{font-size:2.4rem;letter-spacing:2px}
+        .cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+        .card{width:280px;padding:18px;border-radius:14px;background:rgba(255,255,255,0.06);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.12);box-shadow:0 10px 30px rgba(0,0,0,0.4)}
+        .card h3{margin-bottom:8px;font-weight:600}
+        .card p{color:rgba(255,255,255,0.75);font-size:0.95rem;min-height:44px}
+        .card a{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:10px;text-decoration:none;color:#000;background:#4ecdc4;font-weight:700}
+    </style>
+    <!-- 引入 111 的背景样式（与“首页.html”一致） -->
+    <link rel="stylesheet" href="../111/style.css">
+</head>
+<body>
+    <!-- 粒子动效背景（与 111/首页.html 一致） -->
+    <div class="particles-container">
+        <canvas id="particles-canvas"></canvas>
+        <div class="particles-overlay"></div>
+    </div>
+    <!-- 星空背景 -->
+    <div class="stars-container">
+        <canvas id="stars-canvas"></canvas>
+    </div>
+    <!-- 贝壳装饰层，图片源指向 ../111/image.png -->
+    <div class="shells-container">
+        <div class="shell shell-1"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:0% 0%"></div></div>
+        <div class="shell shell-2"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:14.28% 0%"></div></div>
+        <div class="shell shell-3"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:28.56% 0%"></div></div>
+        <div class="shell shell-4"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:42.84% 0%"></div></div>
+        <div class="shell shell-5"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:57.12% 0%"></div></div>
+        <div class="shell shell-6"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:71.4% 0%"></div></div>
+        <div class="shell shell-7"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:85.68% 0%"></div></div>
+        <div class="shell shell-8"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:0% 50%"></div></div>
+        <div class="shell shell-9"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:14.28% 50%"></div></div>
+        <div class="shell shell-10"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:28.56% 50%"></div></div>
+        <div class="shell shell-11"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:42.84% 50%"></div></div>
+        <div class="shell shell-12"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:57.12% 50%"></div></div>
+        <div class="shell shell-13"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:71.4% 50%"></div></div>
+        <div class="shell shell-14"><div class="shell-image" style="background-image:url('../111/image.png'); background-position:85.68% 50%"></div></div>
+    </div>
+
+    <div class="wrap" style="position:relative; z-index: 5;">
+        <div class="title">图案绘制</div>
+        <div class="cards">
+            <div class="card">
+                <h3>匹配模式</h3>
+                <p>对称绘制并使用 AI 从图库匹配相似图案。</p>
+                <a href="final_optimized.html">进入</a>
+            </div>
+            <div class="card">
+                <h3>创作模式</h3>
+                <p>平行创作：黑底白笔、大笔刷，不进行匹配，完成后自动保存并进入下一步。</p>
+                <a href="creator_mode.html">进入</a>
+            </div>
+        </div>
+    </div>
+    <!-- 为了兼容 111/script.js，提供所需的隐藏元素，避免脚本报错中断背景动画 -->
+    <button id="startBtn" style="display:none"><span class="button-text">Start</span><div class="button-glow"></div></button>
+    <button id="audioBtn" style="display:none"><span class="audio-icon">🎵</span></button>
+    <audio id="background-music" style="display:none"></audio>
+    <!-- 引入 111 的背景脚本（与“首页.html”一致） -->
+    <script src="../111/script.js"></script>
+</body>
+</html>
+
+
